@@ -144,7 +144,9 @@ async fn cmd_search(query: &str, limit: usize) -> Result<()> {
 }
 
 fn extract_search_domain(url: &str) -> Option<String> {
-    let after = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
+    let after = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
     let host = after.split('/').next()?;
     Some(host.strip_prefix("www.").unwrap_or(host).to_string())
 }

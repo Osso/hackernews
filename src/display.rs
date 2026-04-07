@@ -32,7 +32,10 @@ pub fn print_story_list(items: &[Item]) {
         if let Some(d) = &domain {
             println!("     ({d})");
         }
-        println!("     {score} pts | {by} | {age} | {comments} comments | id:{}", item.id);
+        println!(
+            "     {score} pts | {by} | {age} | {comments} comments | id:{}",
+            item.id
+        );
         println!();
     }
 }
@@ -79,7 +82,9 @@ pub fn print_comment(item: &Item, depth: usize) {
 
 fn extract_domain(url: Option<&str>) -> Option<String> {
     let url = url?;
-    let after_scheme = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
+    let after_scheme = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
     let host = after_scheme.split('/').next()?;
     let host = host.strip_prefix("www.").unwrap_or(host);
     Some(host.to_string())
