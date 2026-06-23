@@ -113,3 +113,68 @@ fn strip_html(s: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn item_with_defaults(id: u64) -> Item {
+        Item {
+            id,
+            title: None,
+            url: None,
+            text: None,
+            by: None,
+            score: None,
+            time: None,
+            kids: None,
+            descendants: None,
+            dead: None,
+            deleted: None,
+        }
+    }
+
+    #[test]
+    fn extracts_domains_only_from_http_urls() {
+        assert_eq!(
+            extract_domain(Some("https://www.example.com/path")),
+            Some("example.com".to_string())
+        );
+        assert_eq!(
+            extract_domain(Some("http://news.ycombinator.com/item")),
+            Some("news.ycombinator.com".to_string())
+        );
+        assert_eq!(extract_domain(Some("ftp://example.com")), None);
+        assert_eq!(extract_domain(None), None);
+    }
+
+    #[test]
+    fn strips_html_and_inserts_basic_breaks() {
+        assert_eq!(strip_html("<p>Hello<br>world</p>"), "\nHello\nworld");
+        assert_eq!(strip_html("plain <em>text</em>"), "plain text");
+    }
+
+    #[test]
+    fn print_helpers_handle_missing_and_deleted_items() {
+        let mut story = item_with_defaults(1);
+        story.title = Some("Story".to_string());
+        story.url = Some("https://example.com/path".to_string());
+        story.text = Some("&lt;p&gt;Body&lt;/p&gt;".to_string());
+        story.by = Some("alice".to_string());
+        story.score = Some(10);
+        story.descendants = Some(3);
+        story.time = Some(1);
+
+        print_story_list(&[story]);
+        print_item_detail(&item_with_defaults(2));
+
+        let mut comment = item_with_defaults(3);
+        comment.text = Some("<p>comment</p>".to_string());
+        comment.by = Some("bob".to_string());
+        print_comment(&comment, 2);
+
+        let mut deleted = item_with_defaults(4);
+        deleted.deleted = Some(true);
+        print_comment(&deleted, 0);
+    }
+}
