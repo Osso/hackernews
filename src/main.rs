@@ -139,10 +139,10 @@ async fn cmd_search_with_base_url(query: &str, limit: usize, base_url: &str) -> 
 
         let idx = i + 1;
         println!("{idx:>3}. {title}");
-        if let Some(u) = url {
-            if let Some(d) = extract_search_domain(u) {
-                println!("     ({d})");
-            }
+        if let Some(u) = url
+            && let Some(d) = extract_search_domain(u)
+        {
+            println!("     ({d})");
         }
         println!("     {points} pts | {author} | {comments} comments | id:{object_id}");
         println!();
